@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Purchase Order</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            margin: 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background: lightgrey;
+            padding: 30px 40px 40px;
+            border-radius: 8px;
+            border: 2px solid #323232;
+            box-shadow: 4px 4px #323232;
+            width: 600px;
+            color: #323232;
+        }
+
+        h2 {
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #323232;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        label {
+            font-weight: 700;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="number"] {
+            width: 100%;
+            height: 35px;
+            border-radius: 5px;
+            border: 2px solid #323232;
+            padding: 5px 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #323232;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        input::placeholder {
+            color: #666666;
+            opacity: 0.8;
+        }
+
+        input:focus {
+            border-color: #2d8cf0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            border: 2px solid #323232;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #67aaf7;
+            color: white;
+        }
+
+        .add-item-btn {
+            margin-top: 10px;
+            align-self: flex-start;
+            background-color: #2d8cf0;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 2px 2px #255aab;
+            transition: background-color 0.3s ease;
+        }
+
+        .add-item-btn:hover {
+            background-color: #1b63b8;
+        }
+
+        .submit-btn {
+            margin-top: 30px;
+            height: 40px;
+            border-radius: 5px;
+            border: 2px solid #323232;
+            background-color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            color: #323232;
+            cursor: pointer;
+            box-shadow: 4px 4px #323232;
+            transition: all 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            background-color: #2d8cf0;
+            color: white;
+            box-shadow: none;
+            border-color: #2d8cf0;
+        }
+
+        .submit-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Purchase Order</h2>
+        <form id="poForm">
+            <label for="vendor">Vendor</label>
+            <input type="text" id="vendor" name="vendor" placeholder="Enter vendor name" required />
+
+            <label for="orderDate">Date</label>
+            <input type="date" id="orderDate" name="orderDate" required />
+
+            <label>Items</label>
+            <table id="itemsTable">
+                <thead>
+                    <tr>
+                        <th>Item Code</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Warehouse</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="text" name="itemCode[]" placeholder="Scan or enter item code" required></td>
+                        <td><input type="number" name="quantity[]" min="1" value="1" required></td>
+                        <td><input type="number" name="price[]" min="0" step="0.01" value="0.00" required></td>
+                        <td><input type="text" name="warehouse[]" placeholder="Warehouse" required></td>
+                        <td><button type="button" onclick="removeRow(this)">🗑️</button></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <button type="button" class="add-item-btn" onclick="addRow()">+ Add Item</button>
+
+            <button type="submit" class="submit-btn">Submit Purchase Order</button>
+        </form>
+    </div>
+
+    <script>
+        // إضافة صف جديد
+        function addRow() {
+            const tbody = document.querySelector('#itemsTable tbody');
+            const newRow = document.createElement('tr');
+
+            newRow.innerHTML = `
+                <td><input type="text" name="itemCode[]" placeholder="Scan or enter item code" required></td>
+                <td><input type="number" name="quantity[]" min="1" value="1" required></td>
+                <td><input type="number" name="price[]" min="0" step="0.01" value="0.00" required></td>
+                <td><input type="text" name="warehouse[]" placeholder="Warehouse" required></td>
+                <td><button type="button" onclick="removeRow(this)">🗑️</button></td>
+            `;
+
+            tbody.appendChild(newRow);
+        }
+
+        // حذف صف
+        function removeRow(btn) {
+            const tbody = document.querySelector('#itemsTable tbody');
+            if (tbody.rows.length > 1) {
+                btn.closest('tr').remove();
+            } else {
+                alert('يجب أن يكون هناك صف واحد على الأقل.');
+            }
+        }
+
+        // التعامل مع إرسال النموذج
+        document.getElementById('poForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const vendor = this.vendor.value.trim();
+            const orderDate = this.orderDate.value;
+            const items = [];
+
+            const tbody = this.querySelector('tbody');
+            for (const row of tbody.rows) {
+                const itemCode = row.querySelector('input[name="itemCode[]"]').value.trim();
+                const quantity = row.querySelector('input[name="quantity[]"]').value;
+                const price = row.querySelector('input[name="price[]"]').value;
+                const warehouse = row.querySelector('input[name="warehouse[]"]').value.trim();
+
+                if (!itemCode || !quantity || !price || !warehouse) {
+                    alert('يرجى ملء كل حقول الأصناف.');
+                    return;
+                }
+
+                items.push({ itemCode, quantity: Number(quantity), price: Number(price), warehouse });
+            }
+
+            if (!vendor || !orderDate) {
+                alert('يرجى ملء اسم المورد والتاريخ.');
+                return;
+            }
+
+            // تسجيل الحدث في سجل العمليات (history)
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            const history = JSON.parse(localStorage.getItem('history') || '[]');
+
+            history.push({
+                user: currentUser.username || 'Unknown',
+                action: 'Submit Purchase Order',
+                page: 'Purchase Order',
+                timestamp: new Date().toISOString()
+            });
+
+            localStorage.setItem('history', JSON.stringify(history));
+
+            // هنا يمكنك إرسال البيانات للسيرفر أو معالجتها حسب الحاجة
+            console.log({ vendor, orderDate, items });
+            alert('تم إرسال أمر الشراء بنجاح!');
+
+            // إعادة تعيين النموذج (اختياري)
+            this.reset();
+            // حذف كل الصفوف عدا صف واحد فارغ
+            const tbodyElem = this.querySelector('tbody');
+            while (tbodyElem.rows.length > 1) {
+                tbodyElem.deleteRow(1);
+            }
+        });
+    </script>
+</body>
+
+</html>

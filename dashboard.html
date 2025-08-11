@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        nav {
+            background-color: #323232;
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+        }
+
+        nav .menu {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        nav .menu button,
+        nav .menu a {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+        }
+
+        nav .menu button:hover,
+        nav .menu a:hover {
+            background-color: #2d8cf0;
+        }
+
+        /* Cards container */
+        .cards {
+            flex-grow: 1;
+            margin: 40px auto;
+            display: grid;
+            grid-template-columns: repeat(2, 140px);
+            grid-template-rows: repeat(2, 120px);
+            gap: 20px;
+            max-width: 320px;
+            text-align: center;
+        }
+
+        .card {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            transition: 400ms;
+            box-shadow: 2px 2px 8px #3333;
+            height: 120px;
+            width: 140px;
+            user-select: none;
+        }
+
+        .red {
+            background-color: #67aaf7;
+        }
+
+        .blue {
+            background-color: #dda36c;
+        }
+
+        .green {
+            background-color: #bc8acf;
+        }
+
+        .orange {
+            background-color: #f79867;
+        }
+
+        .card p.tip {
+            font-size: 1.1em;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .card p.second-text {
+            font-size: 0.85em;
+            margin: 0;
+        }
+
+        .card:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 20px #4444;
+        }
+
+        .cards:hover>.card:not(:hover) {
+            filter: blur(4px);
+            transform: scale(0.9, 0.9);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="menu">
+            <button id="addUserBtn" data-en="Add User" data-ar="إضافة مستخدم">Add User</button>
+            <button id="historyBtn" data-en="History" data-ar="التاريخ">History</button>
+            <a href="index.html" id="logoutBtn" data-en="Logout" data-ar="تسجيل خروج">Logout</a>
+        </div>
+        <button id="langToggle">عربي</button>
+    </nav>
+
+    <div class="cards">
+        <div class="card red" data-en="Purchase Order" data-ar="أمر شراء" onclick="openPage('purchase-order.html')">
+            <p class="tip">Purchase Order</p>
+            <p class="second-text">Create and manage purchase orders</p>
+        </div>
+        <div class="card blue" data-en="Goods Receipt" data-ar="استلام بضائع" onclick="openPage('goods-receipt.html')">
+            <p class="tip">Goods Receipt</p>
+            <p class="second-text">Record incoming goods</p>
+        </div>
+        <div class="card green" data-en="Inventory Transfer Request" data-ar="طلب تحويل مخزون"
+            onclick="openPage('inventory-transfer-request.html')">
+            <p class="tip">Inventory Transfer Request</p>
+            <p class="second-text">Request stock transfers</p>
+        </div>
+        <div class="card orange" data-en="Inventory Transfer" data-ar="تحويل مخزون"
+            onclick="openPage('inventory-transfer.html')">
+            <p class="tip">Inventory Transfer</p>
+            <p class="second-text">Manage stock movement</p>
+        </div>
+    </div>
+
+    <script>
+        function openPage(url) {
+            // افتح الصفحة المطلوبة
+            window.location.href = url;
+        }
+
+        const root = document.documentElement;
+        const langToggle = document.getElementById('langToggle');
+
+        // تبديل اللغة مع تحديث النصوص والقوائم
+        function switchLanguage() {
+            const isArabic = root.lang === 'ar';
+            root.lang = isArabic ? 'en' : 'ar';
+            root.dir = isArabic ? 'ltr' : 'rtl';
+
+            // تحديث القوائم
+            document.querySelectorAll('nav .menu button, nav .menu a').forEach(el => {
+                el.textContent = el.getAttribute(isArabic ? 'data-en' : 'data-ar');
+            });
+
+            // تحديث نص الكروت
+            document.querySelectorAll('.card').forEach(card => {
+                card.querySelector('.tip').textContent = card.getAttribute(isArabic ? 'data-en' : 'data-ar');
+            });
+
+            // تحديث زر اللغة (اللغة التي سينتقل إليها عند الضغط)
+            langToggle.textContent = isArabic ? 'عربي' : 'English';
+        }
+
+        // استدعاء عند تحميل الصفحة لضبط اللغة الافتراضية
+        root.lang = 'en';
+        root.dir = 'ltr';
+        langToggle.textContent = 'عربي';
+
+        langToggle.addEventListener('click', switchLanguage);
+
+        // جلب المستخدم الحالي من التخزين
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+
+        // لو ما فيه مستخدم مسجل دخول يعيده لصفحة الدخول
+        if (!currentUser.username) {
+            window.location.href = 'index.html';
+        }
+
+        // ضبط صلاحيات الأزرار حسب دور المستخدم
+        const addUserBtn = document.getElementById('addUserBtn');
+        const historyBtn = document.getElementById('historyBtn');
+
+        if (addUserBtn) {
+            addUserBtn.style.display = currentUser.role === 'admin' ? 'inline-block' : 'none';
+            addUserBtn.addEventListener('click', () => {
+                window.location.href = 'manage-users.html';
+            });
+        }
+
+        if (historyBtn) {
+            historyBtn.style.display = currentUser.role === 'admin' ? 'inline-block' : 'none';
+            historyBtn.addEventListener('click', () => {
+                window.location.href = 'history.html';
+            });
+        }
+
+        // زر تسجيل الخروج مع إضافة الحدث للسجل
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => {
+                const user = currentUser.username || 'Unknown';
+                const history = JSON.parse(localStorage.getItem('history') || '[]');
+                history.push({ user, action: 'Logout', timestamp: new Date().toISOString() });
+                localStorage.setItem('history', JSON.stringify(history));
+                localStorage.removeItem('currentUser');
+            });
+        }
+    </script>
+
+</body>
+
+</html>

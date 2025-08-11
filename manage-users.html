@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Manage Users</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background: #f0f2f5;
+            color: #323232;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            border: 1px solid #323232;
+            padding: 10px;
+            text-align: left;
+        }
+
+        button {
+            padding: 6px 10px;
+            cursor: pointer;
+        }
+
+        #addUserForm {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Manage Users</h2>
+
+    <form id="addUserForm">
+        <input type="text" id="newUsername" placeholder="Username" required />
+        <input type="password" id="newPassword" placeholder="Password" required />
+        <select id="newRole">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+        </select>
+        <button type="submit">Add User</button>
+    </form>
+
+    <table id="usersTable">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <button onclick="window.location.href='dashboard.html'">Back to Dashboard</button>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        if (currentUser.role !== 'admin') {
+            alert('Access denied! Only admin can manage users.');
+            window.location.href = 'dashboard.html';
+        }
+
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('users') || '[]');
+        }
+        function saveUsers(users) {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+        function getHistory() {
+            return JSON.parse(localStorage.getItem('history') || '[]');
+        }
+        function saveHistory(history) {
+            localStorage.setItem('history', JSON.stringify(history));
+        }
+        function addHistoryEvent(event) {
+            const history = getHistory();
+            history.push({ ...event, timestamp: new Date().toISOString() });
+            saveHistory(history);
+        }
+
+        const usersTableBody = document.querySelector('#usersTable tbody');
+        const addUserForm = document.getElementById('addUserForm');
+
+        function renderUsers() {
+            const users = getUsers();
+            usersTableBody.innerHTML = '';
+            users.forEach((user, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                <td>${user.username}</td>
+                <td>${user.role}</td>
+                <td>
+                    <button onclick="editUser(${index})">Edit</button>
+                    ${user.username !== 'Eliwa' ? `<button onclick="deleteUser(${index})">Delete</button>` : ''}
+                </td>`;
+                usersTableBody.appendChild(tr);
+            });
+        }
+
+        function deleteUser(index) {
+            const users = getUsers();
+            const user = users[index];
+            if (confirm(`Are you sure to delete user: ${user.username}?`)) {
+                users.splice(index, 1);
+                saveUsers(users);
+                addHistoryEvent({ user: currentUser.username, action: `Deleted user ${user.username}` });
+                renderUsers();
+            }
+        }
+
+        function editUser(index) {
+            const users = getUsers();
+            const user = users[index];
+            const newPassword = prompt(`Enter new password for user ${user.username}`, '');
+            if (newPassword !== null && newPassword.trim() !== '') {
+                users[index].password = newPassword.trim();
+                saveUsers(users);
+                addHistoryEvent({ user: currentUser.username, action: `Changed password for user ${user.username}` });
+                renderUsers();
+            }
+        }
+
+        addUserForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const username = document.getElementById('newUsername').value.trim();
+            const password = document.getElementById('newPassword').value.trim();
+            const role = document.getElementById('newRole').value;
+
+            if (!username || !password) {
+                alert('Please enter username and password.');
+                return;
+            }
+
+            let users = getUsers();
+            if (users.find(u => u.username === username)) {
+                alert('Username already exists!');
+                return;
+            }
+
+            users.push({ username, password, role });
+            saveUsers(users);
+            addHistoryEvent({ user: currentUser.username, action: `Added user ${username}` });
+
+            alert('User added successfully!');
+            addUserForm.reset();
+            renderUsers();
+        });
+
+        renderUsers();
+    </script>
+</body>
+
+</html>

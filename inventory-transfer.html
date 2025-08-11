@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inventory Transfer</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            margin: 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background: lightgrey;
+            padding: 30px 40px 40px;
+            border-radius: 8px;
+            border: 2px solid #323232;
+            box-shadow: 4px 4px #323232;
+            width: 700px;
+            color: #323232;
+        }
+
+        h2 {
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #323232;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        label {
+            font-weight: 700;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="number"] {
+            width: 100%;
+            height: 35px;
+            border-radius: 5px;
+            border: 2px solid #323232;
+            padding: 5px 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #323232;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        input::placeholder {
+            color: #666666;
+            opacity: 0.8;
+        }
+
+        input:focus {
+            border-color: #2d8cf0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            border: 2px solid #323232;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #67aaf7;
+            color: white;
+        }
+
+        .add-item-btn {
+            margin-top: 10px;
+            align-self: flex-start;
+            background-color: #2d8cf0;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 2px 2px #255aab;
+            transition: background-color 0.3s ease;
+        }
+
+        .add-item-btn:hover {
+            background-color: #1b63b8;
+        }
+
+        .submit-btn {
+            margin-top: 30px;
+            height: 40px;
+            border-radius: 5px;
+            border: 2px solid #323232;
+            background-color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            color: #323232;
+            cursor: pointer;
+            box-shadow: 4px 4px #323232;
+            transition: all 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            background-color: #2d8cf0;
+            color: white;
+            box-shadow: none;
+            border-color: #2d8cf0;
+        }
+
+        .submit-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        button.remove-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            color: #b00020;
+        }
+
+        button.remove-btn:hover {
+            color: #ff0000;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Inventory Transfer</h2>
+        <form id="transferForm">
+            <label for="transferDate">Date</label>
+            <input type="date" id="transferDate" name="transferDate" required />
+
+            <label>Items</label>
+            <table id="itemsTable">
+                <thead>
+                    <tr>
+                        <th>Warehouse From</th>
+                        <th>Warehouse To</th>
+                        <th>Item Code</th>
+                        <th>Quantity</th>
+                        <th>UOM</th>
+                        <th>Remark</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="text" name="warehouseFrom[]" placeholder="Warehouse From" required></td>
+                        <td><input type="text" name="warehouseTo[]" placeholder="Warehouse To" required></td>
+                        <td><input type="text" name="itemCode[]" placeholder="Item Code" required></td>
+                        <td><input type="number" name="quantity[]" min="1" value="1" required></td>
+                        <td><input type="text" name="uom[]" placeholder="UOM" required></td>
+                        <td><input type="text" name="remark[]" placeholder="Remark"></td>
+                        <td><button type="button" class="remove-btn" onclick="removeRow(this)">🗑️</button></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <button type="button" class="add-item-btn" onclick="addRow()">+ Add Item</button>
+
+            <button type="submit" class="submit-btn">Submit Inventory Transfer</button>
+        </form>
+    </div>
+
+    <script>
+        function addRow() {
+            const tbody = document.querySelector('#itemsTable tbody');
+            const newRow = document.createElement('tr');
+
+            newRow.innerHTML = `
+                <td><input type="text" name="warehouseFrom[]" placeholder="Warehouse From" required></td>
+                <td><input type="text" name="warehouseTo[]" placeholder="Warehouse To" required></td>
+                <td><input type="text" name="itemCode[]" placeholder="Item Code" required></td>
+                <td><input type="number" name="quantity[]" min="1" value="1" required></td>
+                <td><input type="text" name="uom[]" placeholder="UOM" required></td>
+                <td><input type="text" name="remark[]" placeholder="Remark"></td>
+                <td><button type="button" class="remove-btn" onclick="removeRow(this)">🗑️</button></td>
+            `;
+
+            tbody.appendChild(newRow);
+        }
+
+        function removeRow(btn) {
+            const tbody = document.querySelector('#itemsTable tbody');
+            if (tbody.rows.length > 1) {
+                btn.closest('tr').remove();
+            } else {
+                alert('يجب أن يكون هناك صف واحد على الأقل.');
+            }
+        }
+
+        document.getElementById('transferForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const transferDate = this.transferDate.value;
+            const items = [];
+
+            const tbody = this.querySelector('tbody');
+            for (const row of tbody.rows) {
+                const warehouseFrom = row.querySelector('input[name="warehouseFrom[]"]').value.trim();
+                const warehouseTo = row.querySelector('input[name="warehouseTo[]"]').value.trim();
+                const itemCode = row.querySelector('input[name="itemCode[]"]').value.trim();
+                const quantity = row.querySelector('input[name="quantity[]"]').value;
+                const uom = row.querySelector('input[name="uom[]"]').value.trim();
+                const remark = row.querySelector('input[name="remark[]"]').value.trim();
+
+                if (!warehouseFrom || !warehouseTo || !itemCode || !quantity || !uom) {
+                    alert('يرجى ملء جميع الحقول المطلوبة.');
+                    return;
+                }
+
+                items.push({
+                    warehouseFrom,
+                    warehouseTo,
+                    itemCode,
+                    quantity: Number(quantity),
+                    uom,
+                    remark
+                });
+            }
+
+            if (!transferDate) {
+                alert('يرجى اختيار التاريخ.');
+                return;
+            }
+
+            // تسجيل الحدث في سجل العمليات (history)
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            const history = JSON.parse(localStorage.getItem('history') || '[]');
+
+            history.push({
+                user: currentUser.username || 'Unknown',
+                action: 'Submit Inventory Transfer',
+                page: 'Inventory Transfer',
+                timestamp: new Date().toISOString()
+            });
+
+            localStorage.setItem('history', JSON.stringify(history));
+
+            console.log({ transferDate, items });
+            alert('تم إرسال تحويل المخزون بنجاح!');
+
+            this.reset();
+            const tbodyElem = this.querySelector('tbody');
+            while (tbodyElem.rows.length > 1) {
+                tbodyElem.deleteRow(1);
+            }
+        });
+    </script>
+</body>
+
+</html>

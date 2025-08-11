@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>History</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background: #f0f2f5;
+            color: #323232;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            border: 1px solid #323232;
+            padding: 10px;
+            text-align: left;
+        }
+
+        tbody {
+            max-height: 400px;
+            overflow-y: auto;
+            display: block;
+        }
+
+        thead,
+        tbody tr {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        button {
+            margin: 10px 10px 10px 0;
+            padding: 8px 14px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            background-color: #2d8cf0;
+            color: white;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #1b63b8;
+        }
+    </style>
+</head>
+
+<body>
+    <h2 id="pageTitle">سجل العمليات</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th id="thDateTime">التاريخ والوقت</th>
+                <th id="thUser">المستخدم</th>
+                <th id="thAction">العملية</th>
+                <th id="thPage">الصفحة</th>
+            </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+    </table>
+
+    <button id="backBtn">عودة للوحة التحكم</button>
+    <button id="clearHistoryBtn">مسح السجل</button>
+
+    <script>
+        // اللغة حسب إعداد المتصفح
+        const lang = navigator.language.startsWith('ar') ? 'ar' : 'en';
+
+        // نصوص حسب اللغة
+        const texts = {
+            en: {
+                pageTitle: 'History Log',
+                thDateTime: 'Date & Time',
+                thUser: 'User',
+                thAction: 'Action',
+                thPage: 'Page',
+                backBtn: 'Back to Dashboard',
+                clearHistoryBtn: 'Delete History',
+                confirmClear: 'Are you sure you want to clear the history?',
+                accessDenied: 'Access denied! Only admin can view the history.'
+            },
+            ar: {
+                pageTitle: 'سجل العمليات',
+                thDateTime: 'التاريخ والوقت',
+                thUser: 'المستخدم',
+                thAction: 'العملية',
+                thPage: 'الصفحة',
+                backBtn: 'عودة للوحة التحكم',
+                clearHistoryBtn: 'مسح السجل',
+                confirmClear: 'هل أنت متأكد من مسح السجل؟',
+                accessDenied: 'الدخول ممنوع! فقط الأدمن يمكنه مشاهدة السجل.'
+            }
+        };
+
+        const t = texts[lang];
+
+        // تعيين النصوص في الصفحة
+        document.getElementById('pageTitle').textContent = t.pageTitle;
+        document.getElementById('thDateTime').textContent = t.thDateTime;
+        document.getElementById('thUser').textContent = t.thUser;
+        document.getElementById('thAction').textContent = t.thAction;
+        document.getElementById('thPage').textContent = t.thPage;
+        document.getElementById('backBtn').textContent = t.backBtn;
+        document.getElementById('clearHistoryBtn').textContent = t.clearHistoryBtn;
+
+        // جلب المستخدم الحالي
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        if (currentUser.role !== 'admin') {
+            alert(t.accessDenied);
+            window.location.href = 'dashboard.html';
+        }
+
+        function getHistory() {
+            return JSON.parse(localStorage.getItem('history') || '[]');
+        }
+
+        function saveHistory(history) {
+            localStorage.setItem('history', JSON.stringify(history));
+        }
+
+        const tbody = document.getElementById('historyBody');
+        let history = getHistory();
+
+        function renderHistory() {
+            tbody.innerHTML = '';
+            history.slice().reverse().forEach(event => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${new Date(event.timestamp).toLocaleString(lang)}</td>
+                    <td>${event.user}</td>
+                    <td>${event.action}</td>
+                    <td>${event.page || '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        renderHistory();
+
+        document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+            if (confirm(t.confirmClear)) {
+                history = [];
+                saveHistory(history);
+                renderHistory();
+            }
+        });
+
+        document.getElementById('backBtn').addEventListener('click', () => {
+            window.location.href = 'dashboard.html';
+        });
+    </script>
+</body>
+
+</html>
